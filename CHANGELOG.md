@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to `@smallpict/mcp` are recorded here, newest first.
+
+## [0.0.4] - 2026-10-29
+
+Not released yet: it needs `@smallpict/sdk` 0.0.7, the first Node SDK release with `mode`.
+
+### Added
+- **`mode` on `smallpict_optimize_image`.** `lossy` (default), `extreme` or `lossless`, sent to the API as the compression mode. The server checks it against the plan.
+- **Applied mode and quality in the tool output.** The result shows `mode_applied` and `quality_applied` as reported by the job status, not the values that were requested. Before the encoder has run, it says "not reported yet".
+- **Readable error for a mode outside the plan.** A `403 mode_not_in_plan` response returns a tool error that names the requested mode and lists `allowed_modes`.
+- `npm test` (`node:test` through `tsx`), also run in CI.
+
+### Changed
+- `quality` description: the server applies the minimum quality of each mode, so the quality used can be higher than requested.
+- Requires `@smallpict/sdk` `^0.0.7` (was `^0.0.2`).
+
+### Deprecated
+- **`lossless` on `smallpict_optimize_image`.** Use `mode: "lossless"`. `lossless: true` without `mode` is sent as `mode: "lossless"`; `lossless: true` with another mode fails validation before any request. No removal date is set yet.
+
+### Fixed
+- **Lossless requests were optimized lossy.** The tool sent `lossless`, which the API never read; it now sends `mode`.

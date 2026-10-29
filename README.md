@@ -10,10 +10,12 @@ This MCP server equips AI coding assistants (such as **Claude Desktop**, **Curso
 
 1. **`smallpict_optimize_image`**:
    - Compresses local image files or remote URLs to **WebP** or **AVIF**.
-   - Supports **Lossy** (`quality: 1-100`) and **Lossless** (`lossless: true`) modes.
+   - `mode`: `lossy` (default), `extreme` (smallest files) or `lossless` (pixel-perfect). The server checks the mode against your plan; a mode outside it returns the modes your plan allows.
+   - `quality` (1-100, default 80). The server applies the minimum quality of each mode, so the quality used can be higher.
+   - `lossless: true` is deprecated: it is treated as `mode: "lossless"` when `mode` is not set, and combining it with another mode is a validation error.
    - Downscaling constraints: `maxDimension` (longest edge), `maxWidth`, and `maxHeight`.
    - Automatically writes the optimized image back to the workspace if `outputPath` is provided.
-   - Outputs full telemetry: original size, compressed size, and percentage saved (up to 85%).
+   - Outputs full telemetry: original size, compressed size, percentage saved (up to 85%), and the mode and quality the server applied (`mode_applied`, `quality_applied`).
 2. **`smallpict_get_quota`**:
    - Inspects the account's active plan, processed bytes, and remaining monthly quota.
 3. **`smallpict_purge_cdn_cache`**:
