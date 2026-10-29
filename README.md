@@ -15,11 +15,13 @@ This MCP server equips AI coding assistants (such as **Claude Desktop**, **Curso
    - `lossless: true` is deprecated: it is treated as `mode: "lossless"` when `mode` is not set, and combining it with another mode is a validation error.
    - Downscaling constraints: `maxDimension` (longest edge), `maxWidth`, and `maxHeight`.
    - Automatically writes the optimized image back to the workspace if `outputPath` is provided.
+   - `folder` (optional, e.g. `blog/2026`): 1-3 segments of `a-z`, `0-9`, `-` or `_`. The server lower-cases it and stores the file in that folder; the result shows the stored folder.
    - Outputs full telemetry: original size, compressed size, percentage saved (up to 85%), and the mode and quality the server applied (`mode_applied`, `quality_applied`).
 2. **`smallpict_get_quota`**:
    - Inspects the account's active plan, processed bytes, and remaining monthly quota.
 3. **`smallpict_purge_cdn_cache`**:
    - Invalidates cached asset URLs on Cloudflare Edge CDN PoPs globally.
+   - `purgeType`: `url` (default, the listed `urls`), `folder` (one upload `folder` and its sub-folders) or `all` (every file of the account). `folder` and `all` purges are limited per hour by the server; the limit returns a tool error and is not retried.
 
 ---
 

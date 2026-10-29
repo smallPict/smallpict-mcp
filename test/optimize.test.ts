@@ -83,3 +83,57 @@ test('403 mode_not_in_plan is a readable error with allowed_modes and no credent
   assert.match(text, /Allowed modes: `lossy`, `extreme`/);
   assert.equal(text.includes(API_KEY) || text.includes(SECRET), false);
 });
+
+test('folder is sent as options.folder and the stored folder is shown', async () => {
+  calls = [];
+  respond = (call) =>
+    call.method === 'POST'
+      ? { status: 200, body: { job_id: 'job-2', status: 'completed', url: '', original_size: 1000, compressed_size: 400, folder: 'blog/2026' } }
+      : { status: 200, body: { job_id: 'job-2', status: 'completed' } };
+  const res = await handleOptimize({ filePath: image, folder: 'Blog/2026' });
+  assert.equal(calls[0].body.options.folder, 'Blog/2026');
+  assert.match(res.content[0].text, /\*\*Folder\*\*: `blog\/2026`/);
+});
+
+test('no folder: options.folder is not sent', async () => {
+  calls = [];
+  respond = okJob({});
+  const res = await handleOptimize({ filePath: image });
+  assert.equal('folder' in calls[0].body.options, false);
+  assert.match(res.content[0].text, /\*\*Folder\*\*: none/);
+});
+
+test('a malformed folder fails before any request', async () => {
+  calls = [];
+  await assert.rejects(handleOptimize({ filePath: image, folder: 'a/../b' }));
+  assert.equal(calls.length, 0);
+});
+
+const { handlePurge } = await import('../src/tools/purge.js');
+
+test('folder purge sends purge_type folder with the folder', async () => {
+  calls = [];
+  respond = () => ({ status: 202, body: { message: 'Purge job enqueued successfully' } });
+  const res = await handlePurge({ purgeType: 'folder', folder: 'blog' });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].body.purge_type, 'folder');
+  assert.equal(calls[0].body.folder, 'blog');
+  assert.match(res.content[0].text, /\*\*Scope\*\*: folder `blog`/);
+});
+
+test('url purge without urls fails before any request', async () => {
+  calls = [];
+  await assert.rejects(handlePurge({ purgeType: 'url' }), /urls is required/);
+  assert.equal(calls.length, 0);
+});
+
+test('429 purge_rate_limited is one request and a readable error without credentials', async () => {
+  calls = [];
+  respond = () => ({ status: 429, body: { error: { code: 'purge_rate_limited', message: 'Folder purges are limited to 10 per hour.' } } });
+  const res = await handlePurge({ purgeType: 'folder', folder: 'blog' });
+  assert.equal(calls.length, 1);
+  assert.equal(res.isError, true);
+  const text = res.content[0].text;
+  assert.match(text, /hourly limit for `folder` purges/);
+  assert.equal(text.includes(API_KEY) || text.includes(SECRET), false);
+});

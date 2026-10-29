@@ -26,6 +26,10 @@ export const optimizeSchema = {
     .optional()
     .describe("Deprecated: use mode: 'lossless'. true is treated as mode 'lossless' when mode is not set; it cannot be combined with another mode."),
   outputPath: z.string().optional().describe('Optional local path where the optimized image should be saved'),
+  folder: z
+    .string()
+    .optional()
+    .describe("Optional upload folder for the optimized file, e.g. 'blog/2026': 1-3 segments of a-z, 0-9, '-' or '_' separated by '/'. The server lower-cases it; a folder can later be purged with smallpict_purge_cdn_cache."),
 };
 
 /** Resolves the mode to send from `mode` and the deprecated `lossless` flag. */
@@ -64,6 +68,7 @@ export async function handleOptimize(args: {
   mode?: CompressionMode;
   lossless?: boolean;
   outputPath?: string;
+  folder?: string;
 }) {
   const mode = resolveMode(args.mode, args.lossless);
   const client = getSmallPictClient();
@@ -100,6 +105,7 @@ export async function handleOptimize(args: {
       maxWidth: args.maxWidth,
       maxHeight: args.maxHeight,
       maxDimension: args.maxDimension,
+      folder: args.folder,
     });
   } catch (err) {
     const allowed = err instanceof PermissionDeniedError ? err.details?.allowed_modes : undefined;
@@ -160,6 +166,7 @@ export async function handleOptimize(args: {
 - **Original Size**: ${formattedOriginal}
 - **Optimized Size**: ${formattedCompressed}
 - **Bandwidth Savings**: **-${result.savingsPercentage}%** (${((result.bytesSaved) / 1024).toFixed(1)} KB saved)
+- **Folder**: ${result.folder ? `\`${result.folder}\`` : 'none'}
 - **Job ID**: \`${result.jobId}\`
 - **CDN Delivery URL**: ${result.url || 'N/A'}${savedMessage}
 `,

@@ -2,6 +2,18 @@
 
 All notable changes to `@smallpict/mcp` are recorded here, newest first.
 
+## Unreleased
+
+Needs the `@smallpict/sdk` release with `folder` (FLD-03, released with the SDK prompt).
+
+### Added
+- **`folder` on `smallpict_optimize_image`.** Sent as the upload folder; the result shows the folder the server stored (lower case), or `none`.
+- **Folder purges on `smallpict_purge_cdn_cache`.** `purgeType: "folder"` with `folder` purges that upload folder and its sub-folders.
+- **Readable error for the hourly purge limit.** A `429 purge_rate_limited` on a `folder` or `all` purge returns a tool error after one request, without credentials in the text.
+
+### Changed
+- `urls` on `smallpict_purge_cdn_cache` is optional; it is still required for `purgeType: "url"`, checked before any request.
+
 ## [0.0.4] - 2026-10-29
 
 Not released yet: it needs `@smallpict/sdk` 0.0.7, the first Node SDK release with `mode`.
