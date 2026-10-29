@@ -22,7 +22,8 @@ globalThis.fetch = (async (input: string | URL, init?: RequestInit) => {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }) as typeof fetch;
 
-const { resolveMode, handleOptimize } = await import('../src/tools/optimize.js');
+const { resolveMode, handleOptimize, optimizeSchema } = await import('../src/tools/optimize.js');
+const { z } = await import('zod');
 
 const image = path.join(await fs.mkdtemp(path.join(os.tmpdir(), 'smallpict-mcp-')), 'photo.jpg');
 await fs.writeFile(image, Buffer.from('fake-jpeg'));
@@ -49,6 +50,25 @@ test('lossless: true is sent as mode lossless', async () => {
   await handleOptimize({ filePath: image, lossless: true });
   assert.equal(calls[0].body.options.mode, 'lossless');
   assert.equal('lossless' in calls[0].body.options, false);
+});
+
+test('no quality: options.quality is not sent, so the server picks the default for the mode', async () => {
+  calls = [];
+  respond = okJob({});
+  await handleOptimize({ filePath: image, mode: 'extreme' });
+  assert.equal(calls[0].body.options.mode, 'extreme');
+  assert.equal('quality' in calls[0].body.options, false);
+});
+
+test('tool schema leaves quality unset when the caller omits it', () => {
+  assert.equal(z.object(optimizeSchema).parse({ filePath: image }).quality, undefined);
+});
+
+test('quality set: options.quality is sent', async () => {
+  calls = [];
+  respond = okJob({});
+  await handleOptimize({ filePath: image, mode: 'extreme', quality: 70 });
+  assert.equal(calls[0].body.options.quality, 70);
 });
 
 test('conflicting mode and lossless fail before any request', async () => {

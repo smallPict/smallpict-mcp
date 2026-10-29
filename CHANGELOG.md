@@ -12,6 +12,8 @@ Needs the `@smallpict/sdk` release with `folder` (FLD-03, released with the SDK 
 - **Readable error for the hourly purge limit.** A `429 purge_rate_limited` on a `folder` or `all` purge returns a tool error after one request, without credentials in the text.
 
 ### Changed
+- **`quality` is no longer sent when it is not set.** The tool sent `quality: 80` on every request, so `mode: "extreme"` without a quality gave lossy Q80 sized files. Now the server default per mode applies: 80 for `lossy`, a default per output format for `extreme`. `lossy` results are unchanged. Needs the `@smallpict/sdk` release with the same fix (CMP-04); older SDK versions still send 80.
+- README: `extreme` example without `quality`; the `quality` description no longer says "default 80".
 - `urls` on `smallpict_purge_cdn_cache` is optional; it is still required for `purgeType: "url"`, checked before any request.
 
 ## [0.0.4] - 2026-10-29

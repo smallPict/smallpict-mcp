@@ -15,9 +15,8 @@ export const optimizeSchema = {
     .number()
     .min(1)
     .max(100)
-    .default(80)
     .optional()
-    .describe('Compression quality (1-100, default: 80). The server applies the minimum quality of each mode, so the quality used can be higher; the result reports it.'),
+    .describe('Compression quality (1-100). Leave it out and the server picks the default for the mode (lossy 80, extreme a default per output format). The server applies the minimum quality of each mode, so the quality used can be higher; the result reports it.'),
   maxDimension: z.number().positive().optional().describe('Optional maximum bounding dimension (longest edge) in pixels for image downscaling'),
   maxWidth: z.number().positive().optional().describe('Optional maximum width in pixels for image resizing'),
   maxHeight: z.number().positive().optional().describe('Optional maximum height in pixels for image resizing'),
@@ -73,10 +72,10 @@ export async function handleOptimize(args: {
   const mode = resolveMode(args.mode, args.lossless);
   const client = getSmallPictClient();
   const format = args.format || 'webp';
-  const quality = args.quality ?? 80;
+  const quality = args.quality;
 
   console.error(
-    `[smallpict-mcp] Optimizing image: ${args.filePath} -> ${format} (mode=${mode}, q=${quality}${args.maxDimension ? `, maxDim=${args.maxDimension}` : ''})`
+    `[smallpict-mcp] Optimizing image: ${args.filePath} -> ${format} (mode=${mode}, q=${quality ?? 'server default'}${args.maxDimension ? `, maxDim=${args.maxDimension}` : ''})`
   );
 
   let isRemote = args.filePath.startsWith('http://') || args.filePath.startsWith('https://');

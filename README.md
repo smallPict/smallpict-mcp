@@ -11,7 +11,8 @@ This MCP server equips AI coding assistants (such as **Claude Desktop**, **Curso
 1. **`smallpict_optimize_image`**:
    - Compresses local image files or remote URLs to **WebP** or **AVIF**.
    - `mode`: `lossy` (default), `extreme` (smallest files) or `lossless` (pixel-perfect). The server checks the mode against your plan; a mode outside it returns the modes your plan allows.
-   - `quality` (1-100, default 80). The server applies the minimum quality of each mode, so the quality used can be higher.
+   - `quality` (1-100, optional). Leave it out and the server picks the default for the mode: 80 for `lossy`, a default per output format for `extreme`. The server applies the minimum quality of each mode, so the quality used can be higher.
+   - Example: ask the assistant to "optimize `hero.jpg` to AVIF with mode extreme", which calls `smallpict_optimize_image` with `{ "filePath": "hero.jpg", "format": "avif", "mode": "extreme" }` and no `quality`. `extreme` gives the smallest files on every plan; leave `quality` out so the server uses its default for the output format; a quality you set is kept or raised to the format floor. Mode comparison: https://smallpict.app/en/docs/image-settings
    - `lossless: true` is deprecated: it is treated as `mode: "lossless"` when `mode` is not set, and combining it with another mode is a validation error.
    - Downscaling constraints: `maxDimension` (longest edge), `maxWidth`, and `maxHeight`.
    - Automatically writes the optimized image back to the workspace if `outputPath` is provided.
