@@ -9,9 +9,9 @@ export const optimizeSchema = {
   filePath: z.string().describe('Local file path or remote image URL (http/https) to optimize'),
   format: z.enum(['webp', 'avif', 'auto']).default('webp').describe('Target image format (webp, avif, or auto)'),
   mode: z
-    .enum(['lossy', 'extreme', 'lossless'])
+    .enum(['lossy', 'extreme', 'lossless', 'auto'])
     .optional()
-    .describe("Compression mode: 'lossy' (default), 'extreme' (smallest files) or 'lossless' (pixel-perfect). The server checks the mode against your plan."),
+    .describe("Compression mode: 'lossy' (default), 'extreme' (smallest files), 'lossless' (pixel-perfect) or 'auto' (the server picks the quality per image from a visual score; ignores quality). The server checks the mode against your plan."),
   quality: z
     .number()
     .min(1)

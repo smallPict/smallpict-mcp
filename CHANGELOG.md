@@ -7,6 +7,7 @@ All notable changes to `@smallpict/mcp` are recorded here, newest first.
 Not released yet: needs the `@smallpict/sdk` release with `folder` (FLD-03), `capacity`, `upgradeUrl` (SDK-02) and `deliveryModes` (MCP-02). Tested against the local `smallpict-node` build.
 
 ### Added
+- **`mode: "auto"` on `smallpict_optimize_image`** (CMP-07): the server picks the quality per image from a visual score and ignores `quality`. Plans: WP Pro and Business, Velocity, Momentum and sandbox; a server without auto enabled answers `invalid_mode`.
 - **Capacity in `smallpict_get_quota`.** Storage used/limit (plan + add-on blocks), CDN used/limit and status, booster balances with active/paused state and the lot that expires first, the unpaid-account stage and deletion date, the period end and the dashboard link (`manage_url`). `null` members are left out; an older server without `capacity` gives the same output as before.
 - **Readable quota and capacity errors.** A `402` or `409` capacity error on `smallpict_optimize_image` or `smallpict_purge_cdn_cache` returns a tool error with the server's reason, the deletion date for a read-only account, and `upgrade_url`. The link is shown, never opened; no tool buys capacity (D-25).
 - **BYO purges.** When the server reports `delivery_modes: ["byo"]`, the purge result says the purge was sent to the customer's own CDN.
