@@ -2,11 +2,14 @@
 
 All notable changes to `@smallpict/mcp` are recorded here, newest first.
 
-## Unreleased
+## [0.0.5] - 2026-10-31
 
-Needs the `@smallpict/sdk` release with `folder` (FLD-03, released with the SDK prompt).
+Not released yet: needs the `@smallpict/sdk` release with `folder` (FLD-03), `capacity`, `upgradeUrl` (SDK-02) and `deliveryModes` (MCP-02). Tested against the local `smallpict-node` build.
 
 ### Added
+- **Capacity in `smallpict_get_quota`.** Storage used/limit (plan + add-on blocks), CDN used/limit and status, booster balances with active/paused state and the lot that expires first, the unpaid-account stage and deletion date, the period end and the dashboard link (`manage_url`). `null` members are left out; an older server without `capacity` gives the same output as before.
+- **Readable quota and capacity errors.** A `402` or `409` capacity error on `smallpict_optimize_image` or `smallpict_purge_cdn_cache` returns a tool error with the server's reason, the deletion date for a read-only account, and `upgrade_url`. The link is shown, never opened; no tool buys capacity (D-25).
+- **BYO purges.** When the server reports `delivery_modes: ["byo"]`, the purge result says the purge was sent to the customer's own CDN.
 - **`folder` on `smallpict_optimize_image`.** Sent as the upload folder; the result shows the folder the server stored (lower case), or `none`.
 - **Folder purges on `smallpict_purge_cdn_cache`.** `purgeType: "folder"` with `folder` purges that upload folder and its sub-folders.
 - **Readable error for the hourly purge limit.** A `429 purge_rate_limited` on a `folder` or `all` purge returns a tool error after one request, without credentials in the text.

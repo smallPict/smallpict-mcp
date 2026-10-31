@@ -6,7 +6,7 @@ import { purgeSchema, handlePurge } from './tools/purge.js';
 
 const server = new McpServer({
   name: 'smallpict-mcp',
-  version: '0.0.4',
+  version: '0.0.5',
 });
 
 // 1. Tool: Optimize Image
@@ -20,7 +20,7 @@ server.tool(
 // 2. Tool: Get Quota
 server.tool(
   'smallpict_get_quota',
-  'Inspect active SmallPict subscription plan, monthly bytes consumed, and remaining bandwidth quota',
+  'Inspect the SmallPict plan, monthly usage, and read-only capacity: storage, CDN, booster balances, unpaid-account state and the dashboard link where capacity is bought',
   quotaSchema,
   handleGetQuota
 );

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { RateLimitError } from '@smallpict/sdk';
 import { getSmallPictClient } from '../client.js';
+import { capacityErrorResult } from './capacity-error.js';
 
 export const purgeSchema = {
   urls: z.array(z.string()).optional().describe("Asset URLs to invalidate on the CDN (required for purgeType 'url')"),
@@ -45,9 +46,14 @@ export async function handlePurge(args: { urls?: string[]; purgeType?: 'url' | '
         ],
       };
     }
+    const capacity = capacityErrorResult(err);
+    if (capacity) return capacity;
     throw err;
   }
 
+  const byo = response.deliveryModes?.includes('byo')
+    ? "\n- **CDN**: sent to your own CDN (BYO delivery); it purges there, not on smallPict's CDN"
+    : '';
   const purged = purgeType === 'url' ? `- **Purged URLs**:\n${urls.map((u) => `  - \`${u}\``).join('\n')}` : `- **Scope**: ${scope}`;
   return {
     content: [
@@ -56,7 +62,7 @@ export async function handlePurge(args: { urls?: string[]; purgeType?: 'url' | '
         text: `### 🚀 SmallPict CDN Cache Purged
 - **Status**: \`success\`
 ${purged}
-- **Message**: ${response.message || 'Assets successfully purged from Cloudflare edge locations'}
+- **Message**: ${response.message || 'Assets successfully purged from Cloudflare edge locations'}${byo}
 `,
       },
     ],

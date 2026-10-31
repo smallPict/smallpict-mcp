@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { PermissionDeniedError, type CompressionMode } from '@smallpict/sdk';
 import { getSmallPictClient } from '../client.js';
+import { capacityErrorResult } from './capacity-error.js';
 
 export const optimizeSchema = {
   filePath: z.string().describe('Local file path or remote image URL (http/https) to optimize'),
@@ -119,6 +120,8 @@ export async function handleOptimize(args: {
         ],
       };
     }
+    const capacity = capacityErrorResult(err);
+    if (capacity) return capacity;
     throw err;
   }
 

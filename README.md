@@ -20,9 +20,13 @@ This MCP server equips AI coding assistants (such as **Claude Desktop**, **Curso
    - Outputs full telemetry: original size, compressed size, percentage saved (up to 85%), and the mode and quality the server applied (`mode_applied`, `quality_applied`).
 2. **`smallpict_get_quota`**:
    - Inspects the account's active plan, processed bytes, and remaining monthly quota.
+   - Shows the read-only capacity of the key's product when the server reports it: storage used/limit (plan + add-on blocks), CDN used/limit and status, booster balances (active or paused, and the lot that expires first), the unpaid-account state with its deletion date, the period end, and the dashboard link (`manage_url`). Members that do not apply are left out.
+   - Read-only: boosters and storage are bought in the SmallPict dashboard only; no tool buys anything.
 3. **`smallpict_purge_cdn_cache`**:
    - Invalidates cached asset URLs on Cloudflare Edge CDN PoPs globally.
    - `purgeType`: `url` (default, the listed `urls`), `folder` (one upload `folder` and its sub-folders) or `all` (every file of the account). `folder` and `all` purges are limited per hour by the server; the limit returns a tool error and is not retried.
+   - On an account with BYO delivery the result says the purge was sent to your own CDN.
+4. **Quota and capacity errors**: a `402` or `409` capacity error from `smallpict_optimize_image` or `smallpict_purge_cdn_cache` returns a tool error with the server's reason and the dashboard link (`upgrade_url`) where capacity is added. The link is shown, never opened.
 
 ---
 
