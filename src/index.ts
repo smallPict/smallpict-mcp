@@ -6,7 +6,7 @@ import { purgeSchema, handlePurge } from './tools/purge.js';
 
 const server = new McpServer({
   name: 'smallpict-mcp',
-  version: '0.0.5',
+  version: '0.0.4',
 });
 
 // 1. Tool: Optimize Image
