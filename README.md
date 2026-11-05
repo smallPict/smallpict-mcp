@@ -79,3 +79,5 @@ Add the following to your `claude_desktop_config.json`:
 - `SMALLPICT_API_KEY` (Required): Your API key (`sp_sdk_...` or sandbox evaluation key `sp_test_...`).
 - `SMALLPICT_SECRET_KEY` (Required for HMAC): Your API secret key.
 - `SMALLPICT_BASE_URL` (Optional): API endpoint URL (default: `https://api.smallpict.app`).
+- `SMALLPICT_WAIT_TIMEOUT_MS` (Optional): how long `smallpict_optimize_image` waits for the job to finish (default `120000`). A job still running after that is a tool error naming the job id.
+- `SMALLPICT_POLL_INTERVAL_MS` (Optional): how often the job status is polled while waiting (default `1000`).

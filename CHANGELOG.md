@@ -2,6 +2,23 @@
 
 All notable changes to `@smallpict/mcp` are recorded here, newest first.
 
+## [0.0.5] - 2026-11-05
+
+Requires `@smallpict/sdk` `^0.1.0` (was `^0.0.7`), the Node SDK release whose `optimize()` uploads the bytes and waits for the job.
+
+### Fixed
+- **`smallpict_optimize_image` returns a real result.** The SDK used to stop after `POST /v1/optimize`, which only queues the job, so the worker failed every job with "client upload never arrived" while the tool reported success with an empty URL and 0 % saved. The tool now gets the finished job from the SDK: delivery URL, output format, bytes saved, mode and quality applied, all from the job status. The separate status poll after `optimize()` is gone.
+- **A failed job is a tool error, never a success.** The text carries the server's reason (for example `client upload never arrived`) and the job id. A job still running after the wait timeout is a tool error naming the job id.
+- `outputPath` downloads from the delivery URL of the finished job, which exists now.
+
+### Changed
+- Remote `filePath` URLs are downloaded by the server process and uploaded as bytes, since the API does not fetch URLs. The content type comes from the download, else from the file extension.
+- `SMALLPICT_WAIT_TIMEOUT_MS` (default 120000) and `SMALLPICT_POLL_INTERVAL_MS` (default 1000) set how long a tool call waits for the job and how often it polls.
+- "Mode Applied" / "Quality Applied" say `not reported` (instead of `not reported yet`) when the finished job has no encoder report, which happens when the file was kept as it was.
+
+### Deferred
+- `package-lock.json` still resolves `@smallpict/sdk` 0.0.7: run `npm install` after `@smallpict/sdk` 0.1.0 is on npm. `npm ci` fails until then. The tests in this release ran against a local pack of the SDK.
+
 ## [0.0.4] - 2026-11-02
 
 Requires `@smallpict/sdk` `^0.0.7` (was `^0.0.2`), the first Node SDK release with `mode`, `folder`, `capacity`, `upgradeUrl` and `deliveryModes`.

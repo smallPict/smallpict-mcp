@@ -1,6 +1,6 @@
 {
   "name": "@smallpict/mcp",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "Official Model Context Protocol (MCP) server for SmallPict Image Optimization",
   "type": "module",
   "bin": {
@@ -45,7 +45,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.6.1",
-    "@smallpict/sdk": "^0.0.7",
+    "@smallpict/sdk": "^0.1.0",
     "zod": "^3.24.2"
   },
   "devDependencies": {

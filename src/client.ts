@@ -17,10 +17,16 @@ export function getSmallPictClient(): SmallPictClient {
     );
   }
 
+  // How long optimize() waits for a job (ms) and how often it polls; the SDK defaults apply when unset.
+  const waitTimeoutMs = Number(process.env.SMALLPICT_WAIT_TIMEOUT_MS) || undefined;
+  const pollIntervalMs = Number(process.env.SMALLPICT_POLL_INTERVAL_MS) || undefined;
+
   clientInstance = new SmallPictClient({
     apiKey,
     secretKey,
     baseUrl,
+    waitTimeoutMs,
+    pollIntervalMs,
   });
 
   return clientInstance;

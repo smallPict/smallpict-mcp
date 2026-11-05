@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { PermissionDeniedError, type CompressionMode } from '@smallpict/sdk';
+import { PermissionDeniedError, SmallPictError, TimeoutError, type CompressionMode } from '@smallpict/sdk';
 import { getSmallPictClient } from '../client.js';
 import { capacityErrorResult } from './capacity-error.js';
 
@@ -79,13 +79,20 @@ export async function handleOptimize(args: {
     `[smallpict-mcp] Optimizing image: ${args.filePath} -> ${format} (mode=${mode}, q=${quality ?? 'server default'}${args.maxDimension ? `, maxDim=${args.maxDimension}` : ''})`
   );
 
-  let isRemote = args.filePath.startsWith('http://') || args.filePath.startsWith('https://');
-  let source: string | Uint8Array;
+  const isRemote = args.filePath.startsWith('http://') || args.filePath.startsWith('https://');
+  let source: Uint8Array;
   let filename = path.basename(args.filePath);
   let mimeType = detectMimeType(args.filePath);
 
   if (isRemote) {
-    source = args.filePath;
+    // The API does not fetch URLs: download here, then upload the bytes like a local file.
+    const res = await fetch(args.filePath);
+    if (!res.ok) {
+      throw new Error(`Failed to download ${args.filePath}: HTTP ${res.status}`);
+    }
+    source = new Uint8Array(await res.arrayBuffer());
+    filename = path.basename(new URL(args.filePath).pathname) || 'image';
+    mimeType = res.headers.get('content-type')?.split(';')[0]?.trim() || detectMimeType(filename);
   } else {
     const resolvedPath = path.resolve(process.cwd(), args.filePath);
     const fileBuffer = await fs.readFile(resolvedPath);
@@ -122,21 +129,29 @@ export async function handleOptimize(args: {
     }
     const capacity = capacityErrorResult(err);
     if (capacity) return capacity;
+    if (err instanceof SmallPictError && err.code === 'job_failed') {
+      return {
+        isError: true,
+        content: [
+          {
+            type: 'text' as const,
+            text: `SmallPict could not optimize \`${filename}\` (job \`${err.details?.job_id ?? 'unknown'}\`): ${err.message}`,
+          },
+        ],
+      };
+    }
+    if (err instanceof TimeoutError) {
+      return {
+        isError: true,
+        content: [{ type: 'text' as const, text: `The SmallPict job for \`${filename}\` is still running: ${err.message}` }],
+      };
+    }
     throw err;
   }
 
-  // mode_applied / quality_applied come only from the job status, and only once the encoder ran.
-  let modeApplied: string | undefined;
-  let qualityApplied: number | undefined;
-  if (result.jobId !== 'sync' && result.jobId !== 'fallback-passthrough') {
-    try {
-      const status = await client.getJobStatus(result.jobId);
-      modeApplied = status.modeApplied;
-      qualityApplied = status.qualityApplied;
-    } catch {
-      // Status is informational; the optimization itself succeeded.
-    }
-  }
+  // Reported by the job status once the encoder ran; absent when the file was kept as it was.
+  const modeApplied = result.modeApplied;
+  const qualityApplied = result.qualityApplied;
 
   let savedMessage = '';
   if (args.outputPath && result.url) {
@@ -163,14 +178,14 @@ export async function handleOptimize(args: {
         text: `### ✅ SmallPict Image Optimization Succeeded
 - **File**: \`${filename}\`
 - **Output Format**: \`${result.format}\`
-- **Mode Applied**: ${modeApplied ? `\`${modeApplied}\`` : 'not reported yet'}
-- **Quality Applied**: ${qualityApplied != null ? `\`${qualityApplied}\`` : 'not reported yet'}${args.maxDimension ? `\n- **Max Dimension Constraint**: \`${args.maxDimension}px\`` : ''}
+- **Mode Applied**: ${modeApplied ? `\`${modeApplied}\`` : 'not reported'}
+- **Quality Applied**: ${qualityApplied != null ? `\`${qualityApplied}\`` : 'not reported'}${args.maxDimension ? `\n- **Max Dimension Constraint**: \`${args.maxDimension}px\`` : ''}
 - **Original Size**: ${formattedOriginal}
 - **Optimized Size**: ${formattedCompressed}
 - **Bandwidth Savings**: **-${result.savingsPercentage}%** (${((result.bytesSaved) / 1024).toFixed(1)} KB saved)
 - **Folder**: ${result.folder ? `\`${result.folder}\`` : 'none'}
 - **Job ID**: \`${result.jobId}\`
-- **CDN Delivery URL**: ${result.url || 'N/A'}${savedMessage}
+- **Delivery URL**: ${result.url || 'N/A'}${savedMessage}
 `,
       },
     ],
