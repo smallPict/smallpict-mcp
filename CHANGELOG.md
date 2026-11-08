@@ -4,7 +4,7 @@ All notable changes to `@smallpict/mcp` are recorded here, newest first.
 
 ## [0.0.5] - 2026-11-05
 
-Requires `@smallpict/sdk` `^0.1.0` (was `^0.0.7`), the Node SDK release whose `optimize()` uploads the bytes and waits for the job.
+Requires `@smallpict/sdk` `^0.0.8` (was `^0.0.7`), the Node SDK release whose `optimize()` uploads the bytes and waits for the job.
 
 ### Fixed
 - **`smallpict_optimize_image` returns a real result.** The SDK used to stop after `POST /v1/optimize`, which only queues the job, so the worker failed every job with "client upload never arrived" while the tool reported success with an empty URL and 0 % saved. The tool now gets the finished job from the SDK: delivery URL, output format, bytes saved, mode and quality applied, all from the job status. The separate status poll after `optimize()` is gone.
