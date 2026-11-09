@@ -17,7 +17,7 @@ Requires `@smallpict/sdk` `^0.0.8` (was `^0.0.7`), the Node SDK release whose `o
 - "Mode Applied" / "Quality Applied" say `not reported` (instead of `not reported yet`) when the finished job has no encoder report, which happens when the file was kept as it was.
 
 ### Deferred
-- `package-lock.json` still resolves `@smallpict/sdk` 0.0.7: run `npm install` after `@smallpict/sdk` 0.1.0 is on npm. `npm ci` fails until then. The tests in this release ran against a local pack of the SDK.
+- `package-lock.json` still resolves `@smallpict/sdk` 0.0.7: run `npm install` after `@smallpict/sdk` 0.0.8 is on npm. `npm ci` fails until then. The tests in this release ran against a local pack of the SDK.
 
 ## [0.0.4] - 2026-11-02
 
