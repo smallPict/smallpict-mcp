@@ -1,6 +1,6 @@
 # @smallpict/mcp
 
-Official **Model Context Protocol (MCP)** server for [SmallPict](https://smallpict.app), the high-performance image optimization and AVIF/WebP transcoding platform.
+Official **Model Context Protocol (MCP)** server for [smallPict](https://smallpict.app), the high-performance image optimization and AVIF/WebP transcoding platform.
 
 This MCP server equips AI coding assistants (such as **Claude Desktop**, **Cursor**, **Windsurf**, and **Antigravity**) with direct capabilities to compress, transcode, and maintain web image assets.
 
@@ -21,7 +21,7 @@ This MCP server equips AI coding assistants (such as **Claude Desktop**, **Curso
 2. **`smallpict_get_quota`**:
    - Inspects the account's active plan, processed bytes, and remaining monthly quota.
    - Shows the read-only capacity of the key's product when the server reports it: storage used/limit (plan + add-on blocks), CDN used/limit and status, booster balances (active or paused, and the lot that expires first), the unpaid-account state with its deletion date, the period end, and the dashboard link (`manage_url`). Members that do not apply are left out.
-   - Read-only: boosters and storage are bought in the SmallPict dashboard only; no tool buys anything.
+   - Read-only: boosters and storage are bought in the smallPict dashboard only; no tool buys anything.
 3. **`smallpict_purge_cdn_cache`**:
    - Invalidates cached asset URLs on Cloudflare Edge CDN PoPs globally.
    - `purgeType`: `url` (default, the listed `urls`), `folder` (one upload `folder` and its sub-folders) or `all` (every file of the account). `folder` and `all` purges are limited per hour by the server; the limit returns a tool error and is not retried.
@@ -32,24 +32,19 @@ This MCP server equips AI coding assistants (such as **Claude Desktop**, **Curso
 
 ## Installation & Setup
 
-### 1. Build from Source
-```bash
-cd /Users/ariefjr/Documents/hermoves-id/wordpres-plugins/smallpict-mcp
-npm install
-npm run build
-```
+The server runs with `npx`, so there is nothing to install or build. It needs Node.js 18 or later and an API/SDK key with its secret key from the [smallPict dashboard](https://smallpict.app/en/dashboard): the free sandbox key (`sp_test_...`) or a production key (`sp_sdk_...`). WordPress plugin keys (`sp_wp_...`) are refused.
 
-### 2. Configure in Claude Desktop
+### 1. Configure in Claude Desktop
 Add the following to your `claude_desktop_config.json`:
 
 ```json
 {
   "mcpServers": {
     "smallpict": {
-      "command": "node",
-      "args": ["/Users/ariefjr/Documents/hermoves-id/wordpres-plugins/smallpict-mcp/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "@smallpict/mcp"],
       "env": {
-        "SMALLPICT_API_KEY": "sp_sdk_live_...",
+        "SMALLPICT_API_KEY": "sp_sdk_...",
         "SMALLPICT_SECRET_KEY": "sps_..."
       }
     }
@@ -57,27 +52,39 @@ Add the following to your `claude_desktop_config.json`:
 }
 ```
 
-### 3. Configure in Cursor (`~/.cursor/mcp.json`)
+### 2. Configure in Cursor (`~/.cursor/mcp.json`)
 ```json
 {
   "mcpServers": {
     "smallpict": {
-      "command": "node",
-      "args": ["/Users/ariefjr/Documents/hermoves-id/wordpres-plugins/smallpict-mcp/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "@smallpict/mcp"],
       "env": {
-        "SMALLPICT_API_KEY": "sp_sdk_live_...",
+        "SMALLPICT_API_KEY": "sp_sdk_...",
         "SMALLPICT_SECRET_KEY": "sps_..."
       }
     }
   }
 }
 ```
+
+Guides for Windsurf, Antigravity, OpenCode and other clients: [smallpict.app/en/docs/mcp](https://smallpict.app/en/docs/mcp).
+
+### 3. Build from source (for development)
+```bash
+git clone https://github.com/smallPict/smallpict-mcp.git
+cd smallpict-mcp
+npm install
+npm run build
+```
+
+Then point your client at the build instead of `npx`: `"command": "node"` and `"args": ["/absolute/path/to/smallpict-mcp/dist/index.js"]`.
 
 ---
 
 ## Environment Variables
 - `SMALLPICT_API_KEY` (Required): Your API key (`sp_sdk_...` or sandbox evaluation key `sp_test_...`).
-- `SMALLPICT_SECRET_KEY` (Required for HMAC): Your API secret key.
+- `SMALLPICT_SECRET_KEY` (Required): Your API secret key (`sps_...`). Every request is signed with it; without it every tool call fails.
 - `SMALLPICT_BASE_URL` (Optional): API endpoint URL (default: `https://api.smallpict.app`).
 - `SMALLPICT_WAIT_TIMEOUT_MS` (Optional): how long `smallpict_optimize_image` waits for the job to finish (default `120000`). A job still running after that is a tool error naming the job id.
 - `SMALLPICT_POLL_INTERVAL_MS` (Optional): how often the job status is polled while waiting (default `1000`).
