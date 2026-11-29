@@ -50,7 +50,7 @@ Add the following to your `claude_desktop_config.json`:
       "args": ["/Users/ariefjr/Documents/hermoves-id/wordpres-plugins/smallpict-mcp/dist/index.js"],
       "env": {
         "SMALLPICT_API_KEY": "sp_sdk_live_...",
-        "SMALLPICT_SECRET_KEY": "sp_sec_..."
+        "SMALLPICT_SECRET_KEY": "sps_..."
       }
     }
   }
@@ -66,7 +66,7 @@ Add the following to your `claude_desktop_config.json`:
       "args": ["/Users/ariefjr/Documents/hermoves-id/wordpres-plugins/smallpict-mcp/dist/index.js"],
       "env": {
         "SMALLPICT_API_KEY": "sp_sdk_live_...",
-        "SMALLPICT_SECRET_KEY": "sp_sec_..."
+        "SMALLPICT_SECRET_KEY": "sps_..."
       }
     }
   }
